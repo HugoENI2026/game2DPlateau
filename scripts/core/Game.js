@@ -1,5 +1,5 @@
 import { GAME_WIDTH, GAME_HEIGHT } from './constants.js';
-import { RenderSystem } from '../core/render/RenderSystem.js';
+import { RenderSystem } from '../render/RenderSystem.js';
 import { Player } from '../entities/Player.js';
 
 export class Game {
@@ -11,42 +11,40 @@ export class Game {
         this.renderSystem = new RenderSystem(this.canvas);
         this.player = new Player();
         this.keys = {};
+        this.lastTime;
 
         this.init();
     }
+
 
     init() {
         this.resizeCanvas();
         window.addEventListener("resize", () => this.resizeCanvas());
         this.setupInput();
+
+        //initialise le temps au lancement
+        this.lastTime = performance.now();
+
         //lancer la boucle de jeu
         requestAnimationFrame(() => this.gameLoop());
-
     }
 
 
-    setupInput() {
-        window.addEventListener('keydown', (e) => {
-            this.keys[e.key.toLowerCase()] = true;
-
-        });
-        window.addEventListener('keyup', (e) => {
-            this.keys[e.key.toLowerCase()] = false;
-
-        });
-    }
-
-    update() {
-        this.player.update(this.keys);
-    }
-
-
-    gameLoop() {
-        this.update();
+    gameLoop(timestamp) {
+        const deltaTime = Math.min((timestamp - this.lastTime) / 1000, 0.1);
+        //console.log(deltaTime)
+        this.lastTime = timestamp;
+        this.update(deltaTime);
         this.renderSystem.render(this.player);
         requestAnimationFrame((t) => this.gameLoop(t));
 
     }
+
+
+    update(deltaTime) {
+        this.player.update(deltaTime, this.keys);
+    }
+
 
 
     resizeCanvas() {
@@ -59,7 +57,7 @@ export class Game {
         const availableHeight = window.innerHeight - margin * 2
 
         if (availableWidth / availableHeight > dimension) {
-            h = availableWidth;
+            h = availableHeight;
             w = h * dimension;
         } else {
             w = availableWidth;
@@ -73,6 +71,25 @@ export class Game {
         this.canvas.style.height = `${h}px`;
         this.canvas.style.margin = `${margin}px`;
 
+    }
+
+    setupInput() {
+        window.addEventListener('keydown', (e) => {
+            this.keys[e.key.toLowerCase()] = true;
+
+        });
+        window.addEventListener('keyup', (e) => {
+            this.keys[e.key.toLowerCase()] = false;
+
+        });
+
+        //permet d'éviter de bloquer le joueur sur une action en perdant le focus du canvas
+        window.addEventListener('blur', () => {
+            this.keys = {};
+        })
+        window.addEventListener('contextmenu', () => {
+            this.keys = {};
+        })
     }
 
 

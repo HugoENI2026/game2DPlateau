@@ -1,4 +1,4 @@
-import { GAME_HEIGHT, GAME_WIDTH, GRID_SIZE } from '../constants.js'
+import { GAME_HEIGHT, GAME_WIDTH, GRID_SIZE } from '../core/constants.js'
 
 export class RenderSystem {
     constructor(canvas) {
