@@ -28,7 +28,7 @@ export class ImageManager {
     }
 
     loadAll() {
-        this.load('player', './images')
+        this.load('player', './images/player.png')
 
     }
 }
