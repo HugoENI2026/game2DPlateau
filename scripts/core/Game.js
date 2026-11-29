@@ -3,21 +3,49 @@ import { RenderSystem } from '../core/render/RenderSystem.js';
 import { Player } from '../entities/Player.js';
 
 export class Game {
+
+
     constructor() {
         this.canvas = document.getElementById("gameCanvas");
         this.ctx = this.canvas.getContext("2d");
         this.renderSystem = new RenderSystem(this.canvas);
         this.player = new Player();
+        this.keys = {};
 
         this.init();
     }
 
     init() {
         this.resizeCanvas();
-        window.addEventListener("resize", () => this.resizeCanvas())
-
+        window.addEventListener("resize", () => this.resizeCanvas());
+        this.setupInput();
         //lancer la boucle de jeu
         requestAnimationFrame(() => this.gameLoop());
+
+    }
+
+
+    setupInput() {
+        window.addEventListener('keydown', (e) => {
+            this.keys[e.key.toLowerCase()] = true;
+
+        });
+        window.addEventListener('keyup', (e) => {
+            this.keys[e.key.toLowerCase()] = false;
+
+        });
+    }
+
+    update() {
+        this.player.update(this.keys);
+    }
+
+
+    gameLoop() {
+        this.update();
+        this.renderSystem.render(this.player);
+        requestAnimationFrame((t) => this.gameLoop(t));
+
     }
 
 
@@ -46,10 +74,7 @@ export class Game {
         this.canvas.style.margin = `${margin}px`;
 
     }
-    gameLoop() {
-        this.RenderSystem.render(this.player);
-        requestAnimationFrame(() => this.gameLoop());
-    }
+
 
 
 

@@ -34,7 +34,7 @@ export class RenderSystem {
 
 
     renderPlayer(player) {
-        this.ctx.fillStyle = "blue";
+        this.ctx.fillStyle = "#1a1a2e";
         this.ctx.fillRect(player.x, player.y, player.width, player.height);
         this.strokeStyle = "white";
         this.ctx.strokeRect(player.x, player.y, player.width, player.height);
